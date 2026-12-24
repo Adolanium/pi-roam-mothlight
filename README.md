@@ -64,9 +64,11 @@ npm test
 npm run test:page
 ```
 
-Until `@earendil-works/pi-roam` is on npm, `npm install` can't resolve it: see "Before Pi Roam is on npm" in Pi Roam's
-`docs/writing-plugins.md`. The tests check, among other things, that every colour of text is legible on every paper, and
-that every class name the theme leans on still exists in the installed Pi Roam.
+The tests check, among other things, that every colour of text is legible on every paper, and that every class name the
+theme leans on still exists in the installed Pi Roam.
+
+`@earendil-works/pi-roam` is pinned to a version that is on npm. Keep it so: npm resolves development dependencies even
+where it doesn't install them, so with a version it can't find, nobody could install the plugin.
 
 ## Whose Moon it is
 
