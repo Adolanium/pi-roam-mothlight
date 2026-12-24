@@ -1,0 +1,899 @@
+/* Mothlight: a one-bit dither theme for Pi Roam.
+ *
+ * One lamp in the dark. Two inks (night's paper is day's ink, and the other way round) and the lamp's amber. A tone
+ * between them is never a grey or an opacity but a pattern of whole dots, decided by an 8x8 Bayer matrix.
+ *
+ * Dither means light, and nothing else: it falls off an edge, spills round a raised sheet, lights the Moon. It never
+ * runs under words; whatever is read stands on flat paper.
+ *
+ * The baked pieces (--fade-*, --tone-*, --night-*, --day-*, --mark) are in dither/tiles.css, from art/tiles.py.
+ */
+
+@font-face {
+	font-family: "Mothlight Display";
+	src: url("./fonts/DepartureMono-Regular.woff2") format("woff2");
+	font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+ * 1. Two inks and a lamp
+ * -------------------------------------------------------------------------- */
+
+:root {
+	/* A dot: whole device pixels. The head script sets it for the screen (server.ts); 1px is a plain screen's. */
+	--dot: 1px;
+
+	--night-paper: #0c0d12;
+	--night-sheet: #14161d;
+	--night-well: #07080b;
+	--night-said: #262932;
+	--night-ink: #e9e5d9;
+	--night-soft: #b1aea4;
+	--night-faint: #8b8982;
+	--night-hair: #2b2d36;
+	--night-edge: #6d6d70;
+	--night-haze: #57585f;
+	--night-glow: #ffb13d;
+	--night-lamp: #ffb13d;
+
+	--day-paper: #e9e5d9;
+	--day-sheet: #f6f4ec;
+	--day-well: #dcd8cb;
+	--day-said: #d3cfc1;
+	--day-ink: #0c0d12;
+	--day-soft: #42434a;
+	--day-faint: #5e5b54;
+	--day-hair: #c4c0b2;
+	--day-edge: #33343a;
+	--day-haze: #0c0d12;
+	--day-glow: #f08c00;
+	--day-lamp: #8a4200;
+
+	--m-paper: light-dark(var(--day-paper), var(--night-paper));
+	--m-sheet: light-dark(var(--day-sheet), var(--night-sheet));
+	--m-well: light-dark(var(--day-well), var(--night-well));
+	--m-said: light-dark(var(--day-said), var(--night-said));
+	--m-ink: light-dark(var(--day-ink), var(--night-ink));
+	--m-soft: light-dark(var(--day-soft), var(--night-soft));
+	--m-faint: light-dark(var(--day-faint), var(--night-faint));
+	--m-hair: light-dark(var(--day-hair), var(--night-hair));
+	--m-edge: light-dark(var(--day-edge), var(--night-edge));
+	--m-haze: light-dark(var(--day-haze), var(--night-haze));
+	/* The lamp as light (fills, dots) and as words (legible on paper), and its hover and press. */
+	--m-glow: light-dark(#ffa928, var(--night-glow));
+	--m-glow-hi: light-dark(#ffbd57, #ffc873);
+	--m-glow-lo: light-dark(#ec9410, #eb9c25);
+	--m-lamp: light-dark(var(--day-lamp), var(--night-lamp));
+	--m-on-glow: var(--night-paper);
+
+	/* What a sentence can't do without: wrong, right, careful, and two more voices in a room. */
+	--m-red: light-dark(#a02318, #ff8470);
+	--m-green: light-dark(#28602f, #93cf8b);
+	--m-gold: light-dark(#735000, #e6c65f);
+	--m-blue: light-dark(#23537d, #93bdea);
+	--m-violet: light-dark(#5a3c8a, #c4b1f2);
+	--m-teal: light-dark(#14574c, #7fcabc);
+
+	/* Read by the canvas (lamp.ts), and by border images, which take no light-dark(). */
+	--m-night: 0;
+	--m-print: var(--day-ink);
+	--m-print-glow: var(--day-glow);
+	--m-halo: var(--day-halo);
+	--m-aura: var(--day-aura);
+
+	--m-display: "Mothlight Display", var(--semantic-font-family-code);
+}
+
+:root[data-color-scheme="dark"] {
+	--m-night: 1;
+	--m-print: var(--night-ink);
+	--m-print-glow: var(--night-glow);
+	--m-halo: var(--night-halo);
+	--m-aura: var(--night-aura);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme]) {
+		--m-night: 1;
+		--m-print: var(--night-ink);
+		--m-print-glow: var(--night-glow);
+		--m-halo: var(--night-halo);
+		--m-aura: var(--night-aura);
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Elanor's semantic tokens, re-inked
+ *    Every built-in component reads these, so the whole product moves together.
+ *    The doubled :root outranks the base's dark-scheme token block, which is
+ *    just as specific as a single :root but arrives earlier in the page.
+ * -------------------------------------------------------------------------- */
+
+:root:root {
+	/* A wash of ink or of a voice over paper: flat, so words on it stay clean. */
+	--m-ink-1: color-mix(in srgb, var(--m-ink) 6%, transparent);
+	--m-ink-2: color-mix(in srgb, var(--m-ink) 11%, transparent);
+	--m-ink-3: color-mix(in srgb, var(--m-ink) 17%, transparent);
+	--m-lamp-wash: color-mix(in srgb, var(--m-glow) 16%, transparent);
+	--m-lamp-wash-2: color-mix(in srgb, var(--m-glow) 24%, transparent);
+	--m-lamp-wash-3: color-mix(in srgb, var(--m-glow) 32%, transparent);
+
+	/* surfaces */
+	--semantic-color-background-canvas: var(--m-paper);
+	--semantic-color-background-surface: var(--m-sheet);
+	--semantic-color-background-activity: var(--m-ink-1);
+	--semantic-color-background-backdrop: color-mix(in srgb, var(--m-paper) 55%, transparent);
+	--semantic-color-background-scrim: color-mix(in srgb, var(--night-well) 62%, transparent);
+	--semantic-color-background-scrim-hover: color-mix(in srgb, var(--night-well) 76%, transparent);
+	--semantic-color-background-media: var(--night-well);
+	--semantic-color-background-skeleton: var(--m-ink-2);
+
+	/* quiet fills */
+	--semantic-color-background-fill-ghost: transparent;
+	--semantic-color-background-fill-ghost-hover: var(--m-ink-1);
+	--semantic-color-background-fill-ghost-active: var(--m-ink-2);
+	--semantic-color-background-fill-ghost-neutral: transparent;
+	--semantic-color-background-fill-ghost-neutral-hover: var(--m-ink-1);
+	--semantic-color-background-fill-ghost-neutral-active: var(--m-ink-2);
+	--semantic-color-background-fill-ghost-information: transparent;
+	--semantic-color-background-fill-ghost-information-hover: var(--m-lamp-wash);
+	--semantic-color-background-fill-ghost-information-active: var(--m-lamp-wash-2);
+	--semantic-color-background-fill-ghost-negative: transparent;
+	--semantic-color-background-fill-ghost-negative-hover: color-mix(in srgb, var(--m-red) 12%, transparent);
+	--semantic-color-background-fill-ghost-negative-active: color-mix(in srgb, var(--m-red) 20%, transparent);
+	--semantic-color-background-fill-ghost-positive: transparent;
+	--semantic-color-background-fill-ghost-positive-hover: color-mix(in srgb, var(--m-green) 12%, transparent);
+	--semantic-color-background-fill-ghost-positive-active: color-mix(in srgb, var(--m-green) 20%, transparent);
+	--semantic-color-background-fill-ghost-warning-hover: color-mix(in srgb, var(--m-gold) 12%, transparent);
+	--semantic-color-background-fill-ghost-warning-active: color-mix(in srgb, var(--m-gold) 20%, transparent);
+
+	/* secondary washes */
+	--semantic-color-background-fill-secondary: var(--m-ink-1);
+	--semantic-color-background-fill-secondary-hover: var(--m-ink-2);
+	--semantic-color-background-fill-secondary-active: var(--m-ink-3);
+	--semantic-color-background-fill-secondary-information: var(--m-lamp-wash);
+	--semantic-color-background-fill-secondary-information-hover: var(--m-lamp-wash-2);
+	--semantic-color-background-fill-secondary-information-active: var(--m-lamp-wash-3);
+	--semantic-color-background-fill-secondary-negative: color-mix(in srgb, var(--m-red) 13%, transparent);
+	--semantic-color-background-fill-secondary-negative-hover: color-mix(in srgb, var(--m-red) 19%, transparent);
+	--semantic-color-background-fill-secondary-negative-active: color-mix(in srgb, var(--m-red) 26%, transparent);
+	--semantic-color-background-fill-secondary-positive: color-mix(in srgb, var(--m-green) 13%, transparent);
+	--semantic-color-background-fill-secondary-positive-hover: color-mix(in srgb, var(--m-green) 19%, transparent);
+	--semantic-color-background-fill-secondary-positive-active: color-mix(in srgb, var(--m-green) 26%, transparent);
+	--semantic-color-background-fill-secondary-warning: color-mix(in srgb, var(--m-gold) 14%, transparent);
+	--semantic-color-background-fill-secondary-warning-hover: color-mix(in srgb, var(--m-gold) 21%, transparent);
+	--semantic-color-background-fill-secondary-warning-active: color-mix(in srgb, var(--m-gold) 28%, transparent);
+
+	/* solid fills */
+	--semantic-color-background-fill-primary: var(--m-glow);
+	--semantic-color-background-fill-primary-hover: var(--m-glow-hi);
+	--semantic-color-background-fill-primary-active: var(--m-glow-lo);
+	--semantic-color-background-fill-primary-information: var(--m-glow);
+	--semantic-color-background-fill-primary-information-hover: var(--m-glow-hi);
+	--semantic-color-background-fill-primary-information-active: var(--m-glow-lo);
+	--semantic-color-background-fill-primary-negative: light-dark(#d9604f, #ff8470);
+	--semantic-color-background-fill-primary-negative-hover: light-dark(#e47868, #ff9f8e);
+	--semantic-color-background-fill-primary-negative-active: light-dark(#cc5140, #ea6d58);
+	--semantic-color-background-fill-primary-positive: light-dark(#6fae6b, #93cf8b);
+	--semantic-color-background-fill-primary-positive-hover: light-dark(#82bd7e, #a9dda2);
+	--semantic-color-background-fill-primary-positive-active: light-dark(#5f9f5b, #7dba75);
+	--semantic-color-background-fill-primary-warning: light-dark(#d9ae32, #e6c65f);
+	--semantic-color-background-fill-primary-warning-hover: light-dark(#e3bd4c, #f0d47c);
+	--semantic-color-background-fill-primary-warning-active: light-dark(#c99e22, #d2b14a);
+	--semantic-color-background-fill-primary-neutral: var(--m-ink);
+	--semantic-color-background-fill-primary-neutral-hover: var(--m-soft);
+	--semantic-color-background-fill-primary-neutral-active: var(--m-ink);
+	--semantic-color-background-fill-inverse: var(--m-ink);
+	--semantic-color-background-fill-inverse-hover: var(--m-soft);
+	--semantic-color-background-fill-inverse-active: var(--m-ink);
+	--semantic-color-background-fill-selected: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-background-fill-selected-hover: light-dark(var(--m-soft), var(--m-glow-hi));
+	--semantic-color-background-fill-selected-active: light-dark(var(--m-ink), var(--m-glow-lo));
+
+	/* controls: a choice made is ink by day and lamplight by night, so it stands out from either paper */
+	--semantic-color-background-checkbox: transparent;
+	--semantic-color-background-checkbox-hover: var(--m-ink-1);
+	--semantic-color-background-checkbox-active: var(--m-ink-2);
+	--semantic-color-background-checkbox-selected: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-background-radio: transparent;
+	--semantic-color-background-radio-hover: var(--m-ink-1);
+	--semantic-color-background-radio-active: var(--m-ink-2);
+	--semantic-color-background-radio-selected: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-background-radio-selected-hover: light-dark(var(--m-soft), var(--m-glow-hi));
+	--semantic-color-background-radio-selected-active: light-dark(var(--m-ink), var(--m-glow-lo));
+	--semantic-color-background-switch: light-dark(#85827a, #5e5f66);
+	--semantic-color-background-switch-knob: light-dark(var(--m-sheet), var(--m-paper));
+	--semantic-color-background-switch-selected: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-background-slider-progress: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-background-slider-progress-hover: light-dark(var(--m-soft), var(--m-glow-hi));
+	--semantic-color-background-slider-progress-active: light-dark(var(--m-ink), var(--m-glow-lo));
+	--semantic-color-background-slider-track: var(--m-ink-2);
+	--semantic-color-background-slider-track-hover: var(--m-ink-3);
+	--semantic-color-background-slider-track-active: var(--m-ink-3);
+	--semantic-color-background-slider-track-endstop: var(--m-ink);
+
+	/* lines */
+	--semantic-color-border-edge: var(--m-hair);
+	--semantic-color-border-primary: var(--m-edge);
+	--semantic-color-border-secondary: var(--m-hair);
+	--semantic-color-border-information: var(--m-lamp);
+	--semantic-color-border-negative: var(--m-red);
+	--semantic-color-border-positive: var(--m-green);
+	--semantic-color-border-warning: var(--m-gold);
+
+	/* words */
+	--semantic-color-text-primary: var(--m-ink);
+	--semantic-color-text-secondary: var(--m-soft);
+	--semantic-color-text-link: var(--m-lamp);
+	--semantic-color-text-information: var(--m-lamp);
+	--semantic-color-text-negative: var(--m-red);
+	--semantic-color-text-positive: var(--m-green);
+	--semantic-color-text-warning: var(--m-gold);
+	--semantic-color-text-on-primary-fill: var(--m-on-glow);
+	--semantic-color-text-on-secondary-fill: var(--m-ink);
+	--semantic-color-text-on-secondary-fill-information: var(--m-lamp);
+	--semantic-color-text-on-secondary-fill-negative: var(--m-red);
+	--semantic-color-text-on-secondary-fill-positive: var(--m-green);
+	--semantic-color-text-on-secondary-fill-warning: var(--m-gold);
+	--semantic-color-text-on-inverse-fill: var(--m-paper);
+	--semantic-color-text-on-media: var(--night-ink);
+	--semantic-color-text-message-sender-1: var(--m-lamp);
+	--semantic-color-text-message-sender-2: var(--m-blue);
+	--semantic-color-text-message-sender-3: var(--m-teal);
+	--semantic-color-text-message-sender-4: var(--m-violet);
+	--semantic-color-text-message-sender-5: var(--m-gold);
+	--semantic-color-text-message-sender-6: var(--m-red);
+
+	/* code: ink, the lamp for what steers it, and one cool voice for what is quoted */
+	--semantic-color-text-code: var(--m-ink);
+	--semantic-color-text-code-comment: var(--m-faint);
+	--semantic-color-text-code-function: var(--m-ink);
+	--semantic-color-text-code-keyword: var(--m-lamp);
+	--semantic-color-text-code-number: var(--m-lamp);
+	--semantic-color-text-code-punctuation: var(--m-soft);
+	--semantic-color-text-code-string: var(--m-teal);
+	--semantic-color-text-code-type: var(--m-blue);
+	--semantic-color-text-code-variable: var(--m-ink);
+
+	/* icons */
+	--semantic-color-icon-primary: var(--m-ink);
+	--semantic-color-icon-secondary: var(--m-soft);
+	--semantic-color-icon-link: var(--m-lamp);
+	--semantic-color-icon-information: var(--m-lamp);
+	--semantic-color-icon-negative: var(--m-red);
+	--semantic-color-icon-positive: var(--m-green);
+	--semantic-color-icon-warning: var(--m-gold);
+	--semantic-color-icon-on-primary-fill: var(--m-on-glow);
+	--semantic-color-icon-on-secondary-fill: var(--m-ink);
+	--semantic-color-icon-on-secondary-fill-information: var(--m-lamp);
+	--semantic-color-icon-on-secondary-fill-negative: var(--m-red);
+	--semantic-color-icon-on-secondary-fill-positive: var(--m-green);
+	--semantic-color-icon-on-secondary-fill-warning: var(--m-gold);
+	--semantic-color-icon-on-selected-fill: var(--m-paper);
+	--semantic-color-icon-on-inverse-fill: var(--m-paper);
+	--semantic-color-icon-checkbox-indicator: var(--m-paper);
+	--semantic-color-icon-radio-indicator: var(--m-paper);
+
+	/* focus */
+	--semantic-color-focus-ring: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-focus-halo: light-dark(var(--m-ink), var(--m-glow));
+	--semantic-color-focus-ring-negative: var(--m-red);
+	--semantic-color-focus-halo-negative: var(--m-red);
+	--semantic-color-focus-ring-positive: var(--m-green);
+	--semantic-color-focus-ring-warning: var(--m-gold);
+
+	/* the pixel mark, printed in the theme's own inks: the stroke in ink, the dot lit */
+	--semantic-color-logo-earendil: var(--m-soft);
+	--semantic-color-logo-monochrome: var(--m-ink);
+	--semantic-color-logo-symbol-1: var(--m-ink);
+	--semantic-color-logo-symbol-2: var(--m-ink);
+	--semantic-color-logo-symbol-3: var(--m-glow);
+	--semantic-color-logo-symbol-4: var(--m-faint);
+	--semantic-color-logo-wordmark: var(--m-ink);
+
+	/* square corners with a single dot taken off; raised sheets are lit, not blurred (section 4) */
+	--semantic-dimension-radius-small: 2px;
+	--semantic-dimension-radius-medium: 2px;
+	--semantic-dimension-radius-large: 2px;
+	--semantic-shadow-popup: none;
+	--semantic-shadow-sticky: none;
+
+	/* prose and diagrams */
+	--pele-bg: transparent;
+	--pele-surface: var(--m-sheet);
+	--pele-surface-alt: var(--m-well);
+	--pele-border: var(--m-edge);
+	--pele-fg: var(--m-ink);
+	--pele-muted: var(--m-soft);
+	--pele-accent: var(--m-lamp);
+	--pele-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Paper, and the lamp behind it
+ *    The canvas lies under the whole page; the frame and its main area let it
+ *    through, and everything with words on it is opaque or stays clear of it.
+ * -------------------------------------------------------------------------- */
+
+html[data-mothlight] {
+	background: var(--m-paper);
+}
+
+html[data-mothlight] body,
+html[data-mothlight] [class*="_frame_frame"] {
+	background: transparent;
+}
+
+[data-mothlight-lamp] {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	inline-size: 100vw;
+	block-size: 100vh;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+[data-mothlight-lamp][hidden] {
+	display: none;
+}
+
+/* The Pi mark in the theme's inks. Its colours are attributes of the drawing, not tokens. */
+html[data-mothlight] svg[viewBox="0 0 4 4"][shape-rendering="crispEdges"] rect {
+	fill: var(--m-ink);
+}
+
+html[data-mothlight] svg[viewBox="0 0 4 4"][shape-rendering="crispEdges"] rect[x="3"] {
+	fill: var(--m-glow);
+}
+
+html[data-mothlight] ::selection {
+	background: var(--m-glow);
+	color: var(--m-on-glow);
+}
+
+html[data-mothlight] :is(input, textarea, [role="textbox"]) {
+	caret-color: var(--m-lamp);
+}
+
+/* A scrollbar's thumb is a strip of checkerboard, as it was when screens had one bit. */
+@supports selector(::-webkit-scrollbar) {
+	html[data-mothlight] * {
+		scrollbar-color: auto;
+	}
+
+	html[data-mothlight] ::-webkit-scrollbar {
+		inline-size: 12px;
+		block-size: 12px;
+	}
+
+	html[data-mothlight] :is(::-webkit-scrollbar-track, ::-webkit-scrollbar-corner) {
+		background: transparent;
+	}
+
+	html[data-mothlight] ::-webkit-scrollbar-button {
+		display: none;
+	}
+
+	html[data-mothlight] ::-webkit-scrollbar-thumb {
+		border: 3px solid transparent;
+		background:
+			conic-gradient(var(--m-edge) 25%, transparent 0 50%, var(--m-edge) 0 75%, transparent 0) 0 0 /
+			calc(2 * var(--dot)) calc(2 * var(--dot)) padding-box;
+	}
+
+	html[data-mothlight] [class*="scroll-area-module_thumb"] {
+		border-radius: 0;
+		background:
+			conic-gradient(var(--m-edge) 25%, transparent 0 50%, var(--m-edge) 0 75%, transparent 0) 0 0 /
+			calc(2 * var(--dot)) calc(2 * var(--dot));
+	}
+
+	/* A list that asks for a thin bar gets the native one; ours is thin already. */
+	html[data-mothlight] [class*="dropdown-list-module_list"] {
+		scrollbar-width: auto;
+	}
+
+	html[data-mothlight] ::-webkit-scrollbar-thumb:is(:hover, :active) {
+		background: var(--m-edge) padding-box;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Raised sheets: a line, and light spilling round it
+ *    A nine-slice border image reaches outside the box, so it needs no element
+ *    of its own, moves nothing, and no overflow cuts it off.
+ * -------------------------------------------------------------------------- */
+
+html[data-mothlight]
+:is(
+	[class*="popover-module_popup"],
+	[class*="menu-module_popup"],
+	[class*="dropdown-module_popup"],
+	[class*="suggestions-module_popup"],
+	[class*="tooltip-module_popup"],
+	[class*="modal-module_popup"],
+	[class*="search-dialog-module_popup"],
+	[class*="table-of-contents-module_menuPopup"]
+) {
+	border: 1px solid var(--m-edge);
+	/* A small sheet lands among words, so its light stays within the gap round it. */
+	border-image: var(--m-halo) 9 / calc(9 * var(--dot)) / calc(8 * var(--dot)) repeat;
+	background-color: var(--m-sheet);
+	box-shadow: none;
+	image-rendering: pixelated;
+	animation: mothlight-dissolve 130ms step-end;
+}
+
+html[data-mothlight] :is([class*="modal-module_popup"], [class*="search-dialog-module_popup"]) {
+	border-image: var(--m-aura) 33 / calc(33 * var(--dot)) / calc(32 * var(--dot)) repeat;
+}
+
+/* The page behind a question shows through every fourth dot. */
+html[data-mothlight]
+:is([class*="modal-module_backdrop"], [class*="drawer-module_backdrop"], [class*="search-dialog-module_backdrop"]) {
+	background:
+		conic-gradient(from 270deg at var(--dot) var(--dot), transparent 90deg, var(--m-paper) 0) 0 0 /
+		calc(2 * var(--dot)) calc(2 * var(--dot));
+	backdrop-filter: none;
+}
+
+/* A thing arriving comes up dot by dot. */
+@keyframes mothlight-dissolve {
+	0% {
+		mask: var(--tone-12) 0 0 / calc(8 * var(--dot)) calc(8 * var(--dot));
+	}
+	25% {
+		mask: var(--tone-25) 0 0 / calc(8 * var(--dot)) calc(8 * var(--dot));
+	}
+	50% {
+		mask: var(--tone-50) 0 0 / calc(8 * var(--dot)) calc(8 * var(--dot));
+	}
+	75% {
+		mask: var(--tone-75) 0 0 / calc(8 * var(--dot)) calc(8 * var(--dot));
+	}
+	100% {
+		mask: none;
+	}
+}
+
+/* The option under the pointer is printed the other way round. */
+html[data-mothlight]
+:is(
+	[class*="menu-module_item"],
+	[class*="dropdown-list-module_item"],
+	[class*="suggestions-module_item"],
+	[class*="search-dialog-module_result_"]
+)[data-highlighted]:not([data-disabled]) {
+	--semantic-color-text-primary: var(--m-paper);
+	--semantic-color-text-secondary: var(--m-paper);
+	--semantic-color-text-negative: var(--m-paper);
+	--semantic-color-text-link: var(--m-paper);
+	--semantic-color-icon-primary: var(--m-paper);
+	--semantic-color-icon-secondary: var(--m-paper);
+	--semantic-color-icon-negative: var(--m-paper);
+	--semantic-color-icon-information: var(--m-paper);
+	background: var(--m-ink);
+	color: var(--m-paper);
+}
+
+/* --------------------------------------------------------------------------
+ * 5. The window: bar, rail, tabs
+ * -------------------------------------------------------------------------- */
+
+html[data-mothlight] [class*="_frame_frame"] > header:not([data-top-bar="row"]) {
+	background: var(--m-paper);
+}
+
+html[data-mothlight] [data-account] {
+	border: 1px solid var(--m-hair);
+	background: var(--m-paper);
+	font-family: var(--m-display);
+	font-size: 11px;
+	font-weight: 400;
+}
+
+@media (width < 48rem) {
+	html[data-mothlight] [data-account] {
+		border-color: transparent;
+	}
+}
+
+html[data-mothlight] [data-account]:hover {
+	border-color: var(--m-ink);
+	background: var(--m-ink);
+	color: var(--m-paper);
+}
+
+html[data-mothlight] [class*="coding_sidebar"] {
+	background: var(--m-well);
+	border-inline-end-color: transparent;
+}
+
+/* Folded beside the tabs, its top is part of their bar. */
+html[data-mothlight] [class*="coding_app"] [class*="coding_sidebar"][data-collapsed] {
+	--band: var(--m-paper);
+}
+
+/* The rail's edge gives off a little light onto the page. */
+html[data-mothlight] [class*="coding_splitter"]::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 100%;
+	inline-size: calc(9 * var(--dot));
+	background: var(--m-haze);
+	mask: var(--fade-right-s) calc(-7 * var(--dot)) 0 / calc(16 * var(--dot)) calc(8 * var(--dot)) repeat-y;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+html[data-mothlight] [class*="coding_splitter"]:dir(rtl)::after {
+	mask-image: var(--fade-left-s);
+}
+
+/* Where you are: lamplight coming in at the row's edge, stopping short of its words. */
+html[data-mothlight]
+:is([class*="rail_line"]:not([class*="session_row_row"] *), [class*="session_row_row"]):has([data-active]) {
+	background: var(--m-ink-2);
+}
+
+/* The row is lit as a whole, so the link in it brings no fill of its own. */
+html[data-mothlight] :is([class*="rail_line"], [class*="session_row_row"]) [data-active] {
+	background: transparent;
+}
+
+html[data-mothlight]
+	:is([class*="rail_line"]:not([class*="session_row_row"] *), [class*="session_row_row"]):has([data-active])::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: calc(12 * var(--dot));
+	background: var(--m-glow);
+	mask: var(--fade-right-s) calc(-4 * var(--dot)) 0 / calc(16 * var(--dot)) calc(8 * var(--dot)) repeat-y;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+html[data-mothlight]
+	:is([class*="rail_line"]:not([class*="session_row_row"] *), [class*="session_row_row"]):has([data-active]):dir(
+		rtl
+	)::before {
+	mask-image: var(--fade-left-s);
+}
+
+/* Unread, and anything else that asks to be looked at: one lit square. */
+html[data-mothlight] :is([class*="_unseen"], [class*="inboxDot"]):not([class*="unseenLabel"]) {
+	border-radius: 0;
+	background: var(--m-glow);
+}
+
+html[data-mothlight] [class*="tab_bar_band"] {
+	background: var(--m-paper);
+}
+
+html[data-mothlight] [class*="tab_bar_tab_"] {
+	background: var(--m-well);
+}
+
+html[data-mothlight] [class*="tab_bar_tab_"][data-active] {
+	background: var(--m-paper);
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Display type and figures
+ *    Departure Mono is drawn on an 11px grid: 11, 22, 33 or 44, never between.
+ * -------------------------------------------------------------------------- */
+
+html[data-mothlight] [data-home-welcome] h1 {
+	font-family: var(--m-display);
+	font-size: 44px;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: -0.03em;
+}
+
+html[data-mothlight] [class*="coding_startHead"] h2 {
+	font-family: var(--m-display);
+	font-size: 22px;
+	font-weight: 400;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+}
+
+html[data-mothlight] :is([class*="app_tile_title"], [data-act-panel] h2) {
+	font-family: var(--m-display);
+	font-size: 22px;
+	font-weight: 400;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+}
+
+html[data-mothlight]
+	:is(
+		[class*="rows_saidTime"],
+		[class*="rows_answerTime"],
+		[class*="rail_meta"],
+		[class*="act_meta"],
+		[class*="value_rows_detail"],
+		[class*="app_tile_status"],
+		[data-figure]
+	) {
+	font-family: var(--m-display);
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+@media (width < 48rem) {
+	html[data-mothlight] [data-home-welcome] h1 {
+		font-size: 33px;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Home
+ * -------------------------------------------------------------------------- */
+
+html[data-mothlight] [class*="person_initial_initial"] {
+	border-radius: 2px;
+	background: var(--m-glow);
+	color: var(--m-on-glow);
+	font-family: var(--m-display);
+	font-weight: 400;
+}
+
+html[data-mothlight] [class*="app_tile_tile"] {
+	overflow: hidden;
+	border-color: var(--m-edge);
+	background: var(--m-sheet);
+}
+
+/* Lamplight from the tile's far edge, coming further in under the pointer, eight dots at a time. */
+html[data-mothlight] [class*="app_tile_tile"]::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	inline-size: calc(64 * var(--dot));
+	background: var(--m-glow);
+	mask: var(--fade-left-l) 0 0 / calc(64 * var(--dot)) calc(8 * var(--dot)) repeat-y;
+	image-rendering: pixelated;
+	pointer-events: none;
+	translate: calc(40 * var(--dot)) 0;
+	transition: translate 200ms steps(5, end);
+}
+
+html[data-mothlight] [class*="app_tile_tile"]:is(:hover, :focus-visible)::after {
+	translate: 0 0;
+}
+
+html[data-mothlight] [class*="app_tile_tile"]:hover {
+	border-color: var(--m-ink);
+}
+
+@media (width >= 48rem) {
+	html[data-mothlight] [data-stage] > [data-act-panel] {
+		box-sizing: border-box;
+		padding: 16px 16px 6px;
+		border: 1px solid var(--m-edge);
+		border-radius: 2px;
+		background: var(--m-sheet);
+	}
+}
+
+/* A phone's way to the models stands over the Moon, so it needs paper of its own. */
+html[data-mothlight] [data-home-models] {
+	background: var(--m-sheet);
+}
+
+html[data-mothlight] [class*="value_rows_mark"] {
+	border-radius: 2px;
+	background: var(--m-ink-1);
+}
+
+/* --------------------------------------------------------------------------
+ * 8. A conversation
+ * -------------------------------------------------------------------------- */
+
+/* What you said: a flat sheet that breaks up into dots on the side it came from. */
+html[data-mothlight] [class*="rows_bubble"] {
+	position: relative;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+	background: var(--m-said);
+}
+
+html[data-mothlight] [class*="rows_bubble"]::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 100%;
+	inline-size: calc(32 * var(--dot));
+	background: var(--m-said);
+	mask: var(--fade-left-m) 0 0 / calc(32 * var(--dot)) calc(8 * var(--dot)) repeat-y;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+html[data-mothlight] [class*="rows_bubble"]:dir(rtl)::before {
+	mask-image: var(--fade-right-m);
+}
+
+html[data-mothlight] [class*="file-card-module_root"] {
+	background: var(--m-sheet);
+}
+
+html[data-mothlight] [class*="file-card-module_root"]:hover::after {
+	border-color: var(--m-edge);
+}
+
+html[data-mothlight] [data-transcript-markdown] pre {
+	border: 1px solid var(--m-hair);
+	border-radius: 2px;
+	background: var(--m-well);
+}
+
+html[data-mothlight] [data-transcript-markdown] :not(pre) > code {
+	padding: 0.1em 0.35em;
+	border-radius: 2px;
+	background: var(--m-ink-1);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+/* Code cut short comes apart into dots where it is cut. */
+html[data-mothlight]
+:is(
+	[class*="code_block_snippet"][data-keep="start"][data-tools-code-state="cut"] [class*="code_block_lines"],
+	[class*="step_code_box"][data-step-code="cut"]
+) {
+	mask:
+		linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 32 * var(--dot)) no-repeat,
+		var(--fade-down-m) 0 100% / calc(8 * var(--dot)) calc(32 * var(--dot)) repeat-x;
+}
+
+html[data-mothlight]
+	[class*="code_block_snippet"][data-keep="end"][data-tools-code-state="cut"]
+	[class*="code_block_lines"] {
+	mask:
+		linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 32 * var(--dot)) no-repeat,
+		var(--fade-up-m) 0 0 / calc(8 * var(--dot)) calc(32 * var(--dot)) repeat-x;
+}
+
+/* A rule across an answer: a line, and its light falling away under it. */
+html[data-mothlight] [data-transcript-markdown] hr {
+	block-size: calc(16 * var(--dot));
+	border: 0;
+	background: var(--m-faint);
+	mask: var(--fade-down-s) 0 0 / calc(8 * var(--dot)) calc(16 * var(--dot)) repeat-x;
+	image-rendering: pixelated;
+}
+
+/* At work: the Moon goes through its phases. At rest it stays a crescent. */
+html[data-mothlight] [class*="working_mark_mark"] {
+	background: var(--m-soft);
+	mask: var(--mark) 0 0 / auto 100% no-repeat;
+	image-rendering: pixelated;
+}
+
+html[data-mothlight] [class*="working_mark_mark"][data-working] {
+	background: var(--m-lamp);
+	animation: mothlight-phases 1120ms steps(8) infinite;
+}
+
+@keyframes mothlight-phases {
+	to {
+		mask-position: calc(var(--semantic-dimension-size-x-small) * -8) 0;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * 9. The composer is the lamp
+ *    The light round it is the canvas's (lamp.ts): it comes on when you come to
+ *    it, leans to your hand, and burns for as long as Pi is at work. Rows give
+ *    it room: they come apart into dots before they reach it.
+ * -------------------------------------------------------------------------- */
+
+html[data-mothlight] [data-composer-field],
+html[data-mothlight] [data-composer-field]:hover:not([data-disabled]) {
+	border-color: var(--m-edge);
+	background: var(--m-sheet);
+}
+
+html[data-mothlight] [data-composer-field]:is(:focus-within, :has([data-composer-stop])),
+html[data-mothlight] [data-composer-field]:is(:focus-within, :has([data-composer-stop])):hover:not([data-disabled]) {
+	border-color: var(--m-glow);
+}
+
+html[data-mothlight] [class*="coding_conversation"] {
+	--transcript-dock-overlap: calc(52 * var(--dot));
+}
+
+html[data-mothlight] [class*="coding_conversation"] [class*="plain_list_scroller"] {
+	mask:
+		linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 48 * var(--dot)) no-repeat,
+		var(--fade-down-s) 0 calc(100% - 32 * var(--dot)) / calc(8 * var(--dot)) calc(16 * var(--dot)) repeat-x;
+}
+
+html[data-mothlight] [class*="coding_dockLine"]::before {
+	display: none;
+}
+
+html[data-mothlight] [class*="plain_list_fade"] {
+	mask: var(--fade-down-m) 0 0 / calc(8 * var(--dot)) calc(32 * var(--dot)) repeat-x;
+	image-rendering: pixelated;
+}
+
+html[data-mothlight] :is([data-composer-send]:not([data-disabled]), [data-composer-stop]) {
+	--semantic-color-icon-information: var(--m-on-glow);
+	border-radius: 2px;
+	background: var(--m-glow);
+	color: var(--m-on-glow);
+}
+
+html[data-mothlight] :is([data-composer-send]:not([data-disabled]), [data-composer-stop])::before {
+	background: transparent;
+}
+
+html[data-mothlight] :is([data-composer-send]:not([data-disabled]), [data-composer-stop]) svg {
+	color: var(--m-on-glow);
+}
+
+html[data-mothlight] :is([data-composer-send]:not([data-disabled]), [data-composer-stop]):hover {
+	background: var(--m-glow-hi);
+}
+
+html[data-mothlight] :is([data-composer-send]:not([data-disabled]), [data-composer-stop]):active {
+	background: var(--m-glow-lo);
+}
+
+/* Nothing to send yet: the arrow is there, every other dot of it. */
+html[data-mothlight] [data-composer-send][data-disabled] {
+	opacity: 1;
+}
+
+html[data-mothlight] [data-composer-send][data-disabled] svg {
+	color: var(--m-ink);
+	mask: var(--tone-50) 0 0 / calc(8 * var(--dot)) calc(8 * var(--dot));
+	image-rendering: pixelated;
+}
+
+/* What is left of the context: the used part solid, the rest a screen of dots. */
+html[data-mothlight] [class*="meter-module_track"] {
+	border-radius: 0;
+	background:
+		conic-gradient(var(--m-edge) 25%, transparent 0 50%, var(--m-edge) 0 75%, transparent 0) 0 0 /
+		calc(2 * var(--dot)) calc(2 * var(--dot));
+}
+
+/* --------------------------------------------------------------------------
+ * 10. Stillness, contrast, paper
+ * -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-mothlight] *,
+	html[data-mothlight] *::before,
+	html[data-mothlight] *::after {
+		animation-name: none;
+	}
+
+	html[data-mothlight] [class*="app_tile_tile"]::after {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	[data-mothlight-lamp],
+	html[data-mothlight] [class*="coding_splitter"]::after,
+	html[data-mothlight] [class*="rows_bubble"]::before {
+		display: none;
+	}
+}
+
+@media print {
+	[data-mothlight-lamp] {
+		display: none;
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mothlight.dither",
+	"version": "0.3.0",
+	"title": "Mothlight",
+	"description": "A one-bit dither theme for Pi Roam. Two inks and one lamp: everything read stands on flat paper, and every shade between is a pattern of whole dots. The composer lights the Moon, your pointer turns its phases, and the light burns while Pi works."
+}

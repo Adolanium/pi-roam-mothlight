@@ -1,0 +1,20 @@
+/* Baked by art/tiles.py; change it there. One-bit Bayer pieces: ramps, tones, halos and the working Moon. */
+:root {
+	--fade-down-s: url("./tiles/fade-down-s.png");
+	--fade-right-s: url("./tiles/fade-right-s.png");
+	--fade-down-m: url("./tiles/fade-down-m.png");
+	--fade-right-m: url("./tiles/fade-right-m.png");
+	--fade-left-s: url("./tiles/fade-left-s.png");
+	--fade-left-m: url("./tiles/fade-left-m.png");
+	--fade-left-l: url("./tiles/fade-left-l.png");
+	--fade-up-m: url("./tiles/fade-up-m.png");
+	--tone-12: url("./tiles/tone-12.png");
+	--tone-25: url("./tiles/tone-25.png");
+	--tone-50: url("./tiles/tone-50.png");
+	--tone-75: url("./tiles/tone-75.png");
+	--night-halo: url("./tiles/night-halo.png");
+	--night-aura: url("./tiles/night-aura.png");
+	--day-halo: url("./tiles/day-halo.png");
+	--day-aura: url("./tiles/day-aura.png");
+	--mark: url("./tiles/mark.png");
+}
